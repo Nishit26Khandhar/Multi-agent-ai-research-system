@@ -1,0 +1,32 @@
+# Place at: monitoring/prometheus.yml
+#
+# Note: this scrapes /metrics on the backend, which doesn't exist yet
+# in src/api/main.py. Prometheus will show the "research-backend"
+# target as DOWN until you add:
+#
+#   pip install prometheus-fastapi-instrumentator
+#
+# and in src/api/main.py, after `app = FastAPI(...)`:
+#
+#   from prometheus_fastapi_instrumentator import Instrumentator
+#   Instrumentator().instrument(app).expose(app)
+#
+# That's the only piece of the original checklist (LangSmith / Phoenix
+# was the other monitoring option) not wired in yet — left out this
+# round since it's a genuine (if small) backend code change and you
+# already have LangSmith covering agent-level tracing. Add it if you
+# also want infra-level metrics (request rate, latency, error rate).
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "research-backend"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:8000"]
+
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]

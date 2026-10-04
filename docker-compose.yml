@@ -1,0 +1,90 @@
+# Place at the REPO ROOT (same level as backend/, frontend/, k8s/, .github/)
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: research-system-backend:latest
+    container_name: research-backend
+    env_file:
+      - ./backend/.env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+    ports:
+      - "8000:8000"   # exposed on the host so the frontend's hardcoded
+                       # http://127.0.0.1:8000 keeps working unchanged
+    volumes:
+      - chroma_data:/app/src/chroma_db
+    depends_on:
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 10s
+      start_period: 180s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - research-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: research-system-frontend:latest
+    container_name: research-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - research-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: research-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - research-net
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: research-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+    networks:
+      - research-net
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: research-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin   # change before sharing this publicly
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+    networks:
+      - research-net
+
+volumes:
+  chroma_data:
+  redis_data:
+  grafana_data:
+
+networks:
+  research-net:
+    driver: bridge

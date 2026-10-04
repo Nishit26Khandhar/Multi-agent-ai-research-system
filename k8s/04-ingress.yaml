@@ -1,0 +1,22 @@
+# Requires an ingress controller:
+#   minikube addons enable ingress
+# or install ingress-nginx for kind.
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: research-system-ingress
+  namespace: research-system
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: research-system.local   # add "127.0.0.1 research-system.local" to /etc/hosts
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

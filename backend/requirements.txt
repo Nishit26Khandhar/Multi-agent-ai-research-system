@@ -1,0 +1,39 @@
+# --- Orchestration ---
+langgraph>=0.2.0
+langchain-core>=0.3.0
+
+# --- LLM (Groq, via OpenAI-compatible endpoint through langchain-openai) ---
+langchain-openai>=0.2.0
+
+# --- RAG / Vector store (Milestone 1 stub — superseded by knowledge/ layer) ---
+langchain-community>=0.3.0
+faiss-cpu>=1.8.0
+
+# --- Knowledge Layer (Milestone 2) ---
+langchain-text-splitters>=0.3.0
+langchain-chroma>=0.2.0
+chromadb>=0.5.0
+pypdf>=4.3.0
+sentence-transformers>=3.0.0
+
+# --- Search + Scraping tools ---
+tavily-python>=0.5.0
+trafilatura>=1.12.0
+
+# --- Config ---
+python-dotenv>=1.0.0
+
+# --- Resilience / Enterprise (Phase 5.1) ---
+tenacity>=9.0.0
+
+# --- API Layer (Phase 5.4) ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+slowapi>=0.1.9
+
+# --- Evaluation (Phase 6) ---
+ragas>=0.2.0
+
+# --- Production Deployment (Phase 7) ---
+redis>=5.0.0
+langsmith>=0.1.0
